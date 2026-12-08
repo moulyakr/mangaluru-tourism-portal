@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧭</text></svg>">
+<title>Smart Local Tourism Business Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#cover">Smart Tourism Mangaluru</a>
+  <nav aria-label="Main">
+    <button data-view="cover">Home</button>
+    <button data-view="explore">Explore</button>
+    <button data-view="saved">Saved <span id="savedCount">0</span></button>
+    <button data-view="booking">My booking</button>
+    <button data-view="add">List your business</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section id="cover" data-panel>
+  <div class="cover">
+    <div class="cover-text">
+      <h1>Smart Local Tourism &amp; Business Portal</h1>
+      <p class="cover-sub">Discover local places in Mangaluru and get a confirmed booking on one page.</p>
+      <button class="btn" data-view="explore">Explore the portal</button>
+    </div>
+    <img src="{{ url_for('static', filename='cover.jpg') }}" alt="A sandy beach with a fishing boat on calm blue water and palm trees in the distance">
+  </div>
+</section>
+
+<section id="explore" data-panel class="hidden">
+  <div class="hero">
+    <h1>Discover and book local hosts, guides and kitchens in Mangaluru</h1>
+    <p>Search small tourism businesses from Mangaluru and the Dakshina Kannada coast, check live availability and get a confirmed booking with a reference code, all on one page.</p>
+    <div class="search">
+      <input id="q" type="search" placeholder="Try “fish curry”, “boat” or “Panambur”" aria-label="Search businesses">
+      <select id="budget" aria-label="Budget"><option value="0">Any budget</option><option value="1">₹ Budget</option><option value="2">₹₹ Mid-range</option><option value="3">₹₹₹ Premium</option></select>
+      <select id="sort" aria-label="Sort"><option value="rating">Top rated</option><option value="price">Lowest price</option><option value="name">Name A–Z</option></select>
+    </div>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Categories"></div>
+  <p class="meta" id="count"></p>
+  <div class="grid" id="list"></div>
+</section>
+
+<section id="saved" data-panel class="hidden">
+  <div class="hero"><h1>Your saved places</h1><p>Businesses you saved on this device.</p></div>
+  <div class="grid" id="savedList"></div>
+</section>
+
+<section id="booking" data-panel class="hidden">
+  <div class="hero"><h1>Check your booking</h1><p>Enter the reference code from your confirmation and the phone number you booked with.</p></div>
+  <form id="lookupForm">
+    <label>Reference code<input name="ref" required placeholder="MNG-A1B2C3" maxlength="12"></label>
+    <label>Phone number<input name="phone" type="tel" required pattern="[0-9+ ]{10,15}"></label>
+    <button class="btn" type="submit">Find booking</button>
+  </form>
+  <div id="lookupResult" class="result hidden" aria-live="polite"></div>
+</section>
+
+<section id="add" data-panel class="hidden">
+  <div class="hero"><h1>List your business</h1><p>Add your stay, kitchen, guide service or craft shop. It appears in Explore right away on this device.</p></div>
+  <form id="addForm">
+    <label>Business name<input name="name" required maxlength="60"></label>
+    <label>Category<select name="cat" required></select></label>
+    <label>Area (for example Kadri, Surathkal, Ullal)<input name="area" required maxlength="40"></label>
+    <label>Phone number<input name="phone" type="tel" required pattern="[0-9+ ]{10,15}" title="Enter 10 to 15 digits"></label>
+    <label>Price level<select name="price"><option value="1">₹ Budget</option><option value="2">₹₹ Mid-range</option><option value="3">₹₹₹ Premium</option></select></label>
+    <label>What do you offer?<textarea name="desc" rows="3" required maxlength="160"></textarea></label>
+    <button class="btn" type="submit">Add my business</button>
+  </form>
+</section>
+</main>
+
+<dialog id="bookDialog" aria-labelledby="bookTitle">
+  <div id="bookStep1">
+    <h2 id="bookTitle">Book</h2>
+    <form id="bookForm" method="dialog">
+      <input type="hidden" name="business_id">
+      <label>Your name<input name="guest_name" required maxlength="60"></label>
+      <label>Phone number<input name="guest_phone" type="tel" required pattern="[0-9+ ]{10,15}" title="Enter 10 to 15 digits"></label>
+      <label>Date<input name="visit_date" type="date" required></label>
+      <label id="timeRow" class="hidden">Time<select name="visit_time"></select></label>
+      <p id="avail" class="meta" aria-live="polite"></p>
+      <label>Number of guests<input name="guests" type="number" min="1" max="10" value="2" required></label>
+      <label>Notes (optional)<textarea name="notes" rows="2" maxlength="160"></textarea></label>
+      <p id="bookErr" class="err" role="alert"></p>
+      <div class="row"><button type="button" class="chip" id="bookCancel">Close</button><button class="btn" type="submit">Confirm booking</button></div>
+    </form>
+  </div>
+  <div id="bookStep2" class="hidden">
+    <h2>Booking confirmed</h2>
+    <p>Show this reference code when you arrive.</p>
+    <p class="ref" id="refCode"></p>
+    <div id="bookSummary" class="result"></div>
+    <button class="btn" id="bookDone" type="button">Done</button>
+  </div>
+</dialog>
+
+<footer><div class="wrap">Sample listings for Mangaluru, shown for demonstration. Business names and phone numbers are placeholders, so confirm prices and availability by phone before you travel.</div></footer>
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
